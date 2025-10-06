@@ -21,6 +21,19 @@ public class L3List<T> implements L3Collection<T> {
         public T value;
         public Element left, right;
     }
+    /**
+     * Crée une copie superficielle de la liste. Le flag n'est pas copié.
+     * @return une nouvelle L3List contenant les mêmes références d'éléments.
+     */
+    public L3List<T> l3Copy() {
+        L3List<T> copy = new L3List<T>();
+        L3ListIterator it = this.l3Iterator();
+        while (!it.isOnFlag()) {
+            copy.add(it.getValue());
+            it.goForward();
+        }
+        return copy;
+    }
 
     /**
      * Iterateur specifique au L3LinkedList

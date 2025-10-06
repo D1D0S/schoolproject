@@ -1,9 +1,11 @@
 package fr.istic.pra.l3list;
 
-// import fr.istic.pra.l3list.util.L3List; // a décommenter en partie 3.2
-import fr.istic.pra.list.util.L3List; // a commenté en partie 3.2
-import fr.istic.pra.list.SmallSet; // a commenté en partie 3.3
-import fr.istic.pra.list.SubSet; // a commenté en partie 3.2
+import fr.istic.pra.l3list.util.L3List; // a décommenter en partie 3.2
+// import fr.istic.pra.list.util.L3List; // a commenté en partie 3.2
+//import fr.istic.pra.list.SmallSet; // a commenté en partie 3.3
+//import fr.istic.pra.list.SubSet; // a commenté en partie 3.2
+import fr.istic.pra.l3list.SmallSet; // a décommenter en partie 3.3
+import fr.istic.pra.l3list.SubSet; // a décommenter en partie
 import fr.istic.pra.lang.L3Collection;
 import fr.istic.pra.lang.L3Iterator;
 
@@ -197,22 +199,50 @@ public class MySet extends L3List<SubSet> {
         return count;
     }
 
-    /**
+   /**
      * @param set2 deuxième ensemble
      * @return true si this est inclus dans set2, false sinon
      */
     @Override
     public boolean isIncludedIn(L3Collection<SubSet> set2) {
-        it.restart();
-        while (!it.isOnFlag()) {
-            SubSet currentSubSet = it.getValue();
-            if (!set2.contains(currentSubSet)) {
+        // On crée des itérateurs locaux pour garantir qu'aucune autre méthode n'interfère
+        L3Iterator<SubSet> currentIt = this.l3Iterator(); 
+                
+        MySet otherSet = (MySet) set2;
+        L3Iterator<SubSet> otherIt = otherSet.l3Iterator();
+        currentIt.restart();
+ 
+        while (!currentIt.isOnFlag() && !otherIt.isOnFlag()) {
+            int currentRank = currentIt.getValue().getRank();
+            int otherRank = otherIt.getValue().getRank();
+ 
+            if (currentRank < otherRank) {
+                // Rang de 'this' présent, mais pas encore atteint dans 'otherSet'
+                // C'est une erreur d'inclusion (this contient un élément que otherSet n'a pas)
                 return false;
+            } else if (otherRank < currentRank) {
+                // Rang de 'otherSet' présent, mais pas dans 'this'
+                // Ce n'est pas une erreur d'inclusion, on avance dans otherSet
+                otherIt.goForward();
+            } else {
+                // Rangs égaux, vérifier l'inclusion du SmallSet
+                if (!currentIt.getValue().getSet().isIncludedIn(otherIt.getValue().getSet())) {
+                    return false;
+                }
+                currentIt.goForward();
+                otherIt.goForward();
             }
-            it.goForward();
         }
+ 
+        // Si la boucle se termine, otherIt est nécessairement sur le flag.
+        // S'il reste des éléments dans 'this' (currentIt n'est pas sur le flag), alors this n'est pas inclus.
+        if (!currentIt.isOnFlag()) {
+            return false;
+        }
+ 
         return true;
     }
+ 
 
     // -------------------------------------------------------------------------- //
     // ------------------------ Difference, Intersection ------------------------ //
@@ -225,6 +255,11 @@ public class MySet extends L3List<SubSet> {
      */
     @Override
     public void difference(L3Collection<SubSet> otherSet) {
+        if (this == otherSet) {
+            this.clear();
+            return;
+        }
+ 
         L3Iterator<SubSet> otherIt = otherSet.l3Iterator();
         it.restart();
         
