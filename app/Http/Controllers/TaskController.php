@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Task;
+use App\Http\Requests\StoreTaskRequest;
 
 class TaskController extends Controller
 {
@@ -17,13 +18,13 @@ class TaskController extends Controller
             'statut' => 'succès',
             'message' => 'Liste des tâches récupérée avec succès !',
             'data' => $tasks
-        ], 200 );
+        ], 200 ); // 200 est le code de statut HTTP pour "OK"
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreTaskRequest $request)
     {
         $request->validate([
             'title' => 'required|string|max:255',
